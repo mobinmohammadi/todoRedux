@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+
+@font-face {
+  font-family: 'Dana';
+  src: url('./assets/fonts/Dana-Regular.woff2') format('woff2'),
+       url('./assets/fonts/Dana-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+
+
+
+body{
+    font-family: Dana ;
+}
