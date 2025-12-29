@@ -1,27 +1,32 @@
-import { useDispatch, useSelector } from "react-redux";
-import { AddTodo, fetchTodo } from "../redux/Todo.slice";
-import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { useCallback, useEffect, useState } from "react";
+import { useAppDispatch } from "../redux/App/hooks";
+import { addTodo, fetchTodo } from "../redux/Todo.slice";
 
 export default function Todos() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const [titleTodo, setTitleTodo] = useState("");
   const [degreeOfDifficulty, setDegreeOfDifficulty] = useState("");
-  const { todos } = useSelector((state: any) => state.todos);
+  const { todos , isLoading } = useSelector((state: any) => state.todoArray);
+
   const handelAddTodo = () => {
-    const newTodo = {
+    if (!titleTodo.trim().length || !degreeOfDifficulty.trim().length) return;
+    const newTodo :Todo = {
       id: crypto.randomUUID(),
       title: titleTodo,
       difficulty: degreeOfDifficulty,
-      complited: false,
+      completed: false,
     };
-
-
-    dispatch(AddTodo(newTodo));
-    console.log(todos);
+    dispatch(addTodo(newTodo));
   };
+
+  useCallback(() => {
+    console.log(todos);
+  }, [todos]);
   useEffect(() => {
-    dispatch(fetchTodo())
-  },[])
+    dispatch(fetchTodo());
+  }, []);
+
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4 font-dana">
@@ -62,7 +67,11 @@ export default function Todos() {
 
         {/* Todo List */}
         <ul className="space-y-3">
-          {todos.map((todo: Todo) => (
+          {isLoading ?  (
+            <div className="">Loading.......</div>
+          ) : (
+
+          todos.map((todo: Todo) => (
             <li className="flex items-center justify-between bg-gray-50 px-4 py-3 rounded-xl">
               <div className="flex items-center gap-3">
                 <span className="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700">
@@ -73,8 +82,8 @@ export default function Todos() {
 
               <input type="checkbox" className="w-5 h-5" />
             </li>
-          ))}
-          {/* Easy */}
+          ))
+          )}
         </ul>
 
         {/* Footer */}

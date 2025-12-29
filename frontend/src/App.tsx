@@ -1,6 +1,6 @@
 import { Provider } from "react-redux";
 import Todos from "./assets/Todos";
-import { store } from "../Store/Store";
+import { store } from "./redux/App/store";
 function App() {
   return (
     <div>

@@ -1,6 +1,6 @@
 interface Todo  {
-  id: number;
+  id: `${string}-${string}-${string}-${string}-${string}`;
   title: string;
-  difficulty: "کم" | "متوسط" | "زیاد";
+  difficulty: string;
   completed: boolean;
 }
