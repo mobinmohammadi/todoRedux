@@ -1,5 +1,5 @@
 interface Todo  {
-  id: `${string}-${string}-${string}-${string}-${string}`;
+  id: any
   title: string;
   difficulty: string;
   completed: boolean;

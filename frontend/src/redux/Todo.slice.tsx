@@ -14,11 +14,17 @@ import { Todo as TodoService } from "./../../api/services/Todo/Todo";
 
 interface ITodoInterface {
   todos: Todo[];
-  isLoading: boolean;
+  isLoadingAdd: boolean;
+  isLoadingEdite: boolean;
+  isLoadingDelete: boolean;
+  isLoadingFetch: boolean;
 }
 const initialState: ITodoInterface = {
   todos: [],
-  isLoading: false,
+  isLoadingFetch: false,
+  isLoadingAdd: false,
+  isLoadingEdite: false,
+  isLoadingDelete: false,
 };
 
 export const fetchTodo = createAsyncThunk<Todo[]>(
@@ -46,28 +52,83 @@ export const addTodo = createAsyncThunk<Todo, Todo>(
   }
 );
 
+export const editTodo = createAsyncThunk<Todo, Todo>(
+  "users/editTodo",
+  async (data: Todo, thunkAPI) => {
+    try {
+      const response = await TodoService.update(data.id, data);
+      console.log("response ==> ", response);
+      thunkAPI.dispatch(fetchTodo());
+      return response.data;
+    } catch (error) {
+      console.log(error);
+    }
+  }
+);
+
+export const deleteTodo = createAsyncThunk<Todo, Todo>(
+  "users/deleteTodo",
+  async (id, thunkAPI) => {
+    try {
+      const response = await TodoService.delete(id);
+      console.log("response ==> ", response);
+      thunkAPI.dispatch(fetchTodo());
+      return response.data;
+    } catch (error) {
+      console.log(error);
+    }
+  }
+);
+
 const todoSlicer = createSlice({
   name: "todos",
   initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(fetchTodo.pending, (state, action) => {
+        state.isLoadingFetch = true;
+      })
+
       .addCase(fetchTodo.fulfilled, (state, action) => {
         state.todos = action.payload;
+        state.isLoadingFetch = false;
         console.log(action.payload);
       })
-      .addCase(fetchTodo.rejected, (state, action) => {
-        console.log(action.payload);
-      });
+      .addCase(fetchTodo.rejected, (state, action) => {});
 
     builder
       .addCase(addTodo.pending, (state, action) => {
-        state.isLoading = true;
+        state.isLoadingAdd = true;
       })
 
       .addCase(addTodo.fulfilled, (state, action) => {
-        state.isLoading = false;
+        state.isLoadingAdd = false;
         state.todos.push(action.payload);
+      });
+
+    builder
+      .addCase(editTodo.pending, (state, action) => {
+        state.isLoadingEdite = true;
+      })
+
+      .addCase(editTodo.fulfilled, (state, action) => {
+        state.isLoadingEdite = false;
+      });
+
+    builder
+      .addCase(deleteTodo.pending, (state) => {
+        state.isLoadingDelete = true;
+      })
+
+      .addCase(deleteTodo.fulfilled, (state, action) => {
+        state.isLoadingDelete = false;
+        console.log("حذف شد تودو");
+      })
+
+      .addCase(deleteTodo.rejected, (state, action) => {
+        state.isLoadingDelete = false;
+        
       });
   },
 });
